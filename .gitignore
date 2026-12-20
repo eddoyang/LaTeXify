@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Data (raw and rendered datasets)
+/data
+/data/mini_mathwriting/
+/data/mini_mathwriting_ink/
+
+# Training outputs
+checkpoints/
+lightning_logs/
+runs/
+wandb/
+outputs/
+*.ckpt
+*.pt
+*.pth
+
+# Editors
+.vscode/
+.idea/
+
+# macOS
+.DS_Store
+
+checkpoints.zip
+.ipynb_checkpoints/
