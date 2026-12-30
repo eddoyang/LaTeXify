@@ -22,7 +22,9 @@ Two encoders share the same decoder, so the comparison isolates one question: **
 
 ![Training curves](results/training_curves.png)
 
-Each model was trained on a 4k-image subset ("mini") for 50 epochs and on the full dataset for 10 epochs. Scores are on the validation set at the final epoch, with greedy decoding:
+Each model was trained on a 4k-image subset ("mini") for 50 epochs and on the full dataset for 10 epochs. Exact match and error counts use greedy decoding.
+
+**Validation set, final epoch**
 
 | Model | Data | Exact match | Token accuracy | Valid loss |
 |---|---|---|---|---|
@@ -31,13 +33,24 @@ Each model was trained on a 4k-image subset ("mini") for 50 epochs and on the fu
 | DenseNet | mini | 28.9% | 88.4% | 1.305 |
 | Hybrid | mini | 28.8% | 88.1% | 1.319 |
 
+**Test set, checkpoint with the lowest validation loss**
+
+| Model | Data | Exact match | ≤1 error | ≤2 errors | Token error rate | Token accuracy |
+|---|---|---|---|---|---|---|
+| DenseNet | full | 53.5% | 70.8% | 79.7% | 8.1% | 95.9% |
+| Hybrid | full | **54.3%** | **72.4%** | **81.3%** | **7.6%** | **96.0%** |
+| DenseNet | mini | 13.0% | 24.0% | 33.5% | 31.2% | 84.3% |
+| Hybrid | mini | 12.8% | 23.9% | 34.4% | 29.3% | 84.0% |
+
+The test sets have 7,644 images (full) and 1,000 images (mini). They weren't used for training or for picking checkpoints. *≤1* and *≤2 errors* also count predictions that are one or two token edits off.
+
 *Exact match* counts an expression as correct only if every token is right. *Token accuracy* is teacher-forced, meaning each token is predicted from the correct previous tokens.
 
 **Takeaways**
 
-- **Data matters most.** Training on the full dataset more than doubles exact match (29% → 66%), and does it in a fifth of the epochs.
-- **The Transformer encoder didn't pay off here.** The two encoders are nearly tied on mini; on full data the plain DenseNet is ahead by about 2 points, even though the hybrid has the extra attention layers. The convolutional features plus the decoder's cross-attention already capture enough global context at this scale.
-- **The full-data runs were still improving** when they stopped at 10 epochs (about 9–10 GPU-hours each), so both numbers are lower bounds.
+- **Data matters most.** Training on the full dataset roughly quadruples test exact match (13% → 54%), and does it in a fifth of the epochs.
+- **The Transformer encoder helped only slightly.** The two encoders are nearly tied on mini. On the full test set the hybrid is ahead by just under 1 point (54.3% vs 53.5%), a small gain for three extra attention layers.
+- **The full-data runs were likely still improving.** Validation scores were trending up through epoch 9 of 10 (about 9–10 GPU-hours per run), so longer training might improve both.
 
 Per-epoch numbers for every run are in [results/training_history.csv](results/training_history.csv).
 
